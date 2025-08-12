@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Dimensionamento de Brigada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ef4444;
+            margin-bottom: 0.5rem;
+        }
+
+        .header h2 {
+            font-size: 1.25rem;
+            font-weight: 400;
+            color: #4b5563;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .input-section, .results-section {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background-color: #e5e7eb;
+        }
+
+        .tab-button.active {
+            background-color: #ffffff;
+            color: #ef4444;
+            border-bottom: 2px solid #ef4444;
+            transform: translateY(2px);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            transition: border-color 0.2s ease-in-out;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        }
+
+        .turno-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .turno-item-inputs {
+            flex-grow: 1;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .turno-item-inputs input {
+            flex-grow: 1;
+        }
+
+        .turno-item .remove-button {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .turno-item .remove-button:hover {
+            background-color: #dc2626;
+        }
+
+        .add-button {
+            width: 100%;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .add-button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .action-buttons button {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-tertiary {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-tertiary:hover {
+            background-color: #e5e7eb;
+            transform: translateY(-2px);
+        }
+
+        .results-section h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+
+        .results-section h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-table th, .results-table td {
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        .results-table th {
+            background-color: #f9fafb;
+            font-weight: 600;
+        }
+
+        .results-table tr:nth-child(even) {
+            background-color: #f3f4f6;
+        }
+
+        .resultado-destaque {
+            background-color: #fff3cd !important;
+            font-weight: bold;
+            color: #925301;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #6b7280;
+            font-style: italic;
+            padding: 2rem !important;
+        }
+
+        .notes-section {
+            background-color: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border-left: 4px solid #ef4444;
+        }
+
+        .notes-section h4 {
+            color: #ef4444;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+        }
+
+        .notes-section p {
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        /* Modal styling */
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation-name: animatetop;
+            animation-duration: 0.4s;
+        }
+
+        @keyframes animatetop {
+            from { top: -300px; opacity: 0 }
+            to { top: 0; opacity: 1 }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+        }
+
+        .close-button {
+            color: #aaa;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: #000;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <h1>Sistema de Dimensionamento de Brigada</h1>
+            <h2>IT 17 - Brigada de Incêndio</h2>
+        </header>
+
+        <div class="main-content">
+            <div class="input-section">
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="calculo">
+                        <i class="fas fa-fire"></i> Cálculo da Brigada
+                    </button>
+                    <button class="tab-button" data-tab="inventario">
+                        <i class="fas fa-suitcase-medical"></i> Inventário
+                    </button>
+                </div>
+                
+                <div id="tab-calculo" class="tab-content active">
+                    <h3 class="text-xl font-semibold mb-4">Informações da Edificação</h3>
+                    <div class="form-group">
+                        <label for="grupo">Grupo de Ocupação:</label>
+                        <select id="grupo">
+                            <option value="">Selecione o Grupo</option>
+                            <option value="A">A - Residencial</option>
+                            <option value="B">B - Serviços de Hospedagem</option>
+                            <option value="C">C - Comercial</option>
+                            <option value="D">D - Serviços de Escritório</option>
+                            <option value="E">E - Educacional e Cultura Física</option>
+                            <option value="F">F - Locais de Reunião de Público</option>
+                            <option value="G">G - Serviços de Saúde e Institucionais</option>
+                            <option value="H">H - Industrial</option>
+                            <option value="I">I - Depósitos</option>
+                            <option value="J">J - Garagens</option>
+                            <option value="L">L - Explosivos</option>
+                            <option value="M">M - Especiais</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="divisao">Divisão de Ocupação:</label>
+                        <select id="divisao" disabled>
+                            <option value="">Selecione a Divisão</option>
+                        </select>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-8 mb-4">População Fixa por Turno</h3>
+                    <div id="turnos-container">
+                        <div class="turno-item" data-id="1">
+                            <div class="turno-item-inputs">
+                                <input type="text" placeholder="Nome do Turno (ex: Diurno)" class="turno-nome" value="Diurno">
+                                <input type="number" min="0" placeholder="População Fixa" class="turno-populacao" value="15">
+                            </div>
+                            <button class="remove-button" onclick="abrirModal(1)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="add-button mt-4" onclick="adicionarTurno()">
+                        Adicionar Novo Turno
+                    </button>
+                    
+                    <div class="action-buttons mt-8">
+                        <button class="btn-primary" onclick="calcularBrigada()">
+                            <i class="fas fa-calculator"></i> Calcular
+                        </button>
+                        <button class="btn-secondary" onclick="limparFormulario()">
+                            <i class="fas fa-eraser"></i> Limpar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="tab-inventario" class="tab-content" style="display:none;">
+                    <h3 class="text-xl font-semibold mb-4">Inventário de Primeiros Socorros</h3>
+                    <div class="form-group">
+                        <label for="numero-brigadistas">Número Total de Brigadistas:</label>
+                        <input type="number" id="numero-brigadistas" min="0" value="15">
+                    </div>
+                    <div class="action-buttons">
+                         <button class="btn-primary" onclick="calcularInventario()">
+                            <i class="fas fa-calculator"></i> Calcular Inventário
+                        </button>
+                    </div>
+                    
+                    <div id="inventario-resultados" class="mt-8" style="display:none;">
+                        <h4 class="text-lg font-semibold mb-4">Inventário Necessário</h4>
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Quantidade Mínima</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-inventario-corpo">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <h3 class="text-xl font-semibold mb-4">Resultados</h3>
+                <div id="calculo-resultados" style="display:none;">
+                    <h4 class="text-lg font-semibold mb-4">Composição da Brigada</h4>
+                    <table class="results-table" id="tabela-brigadistas">
+                        <thead>
+                            <tr>
+                                <th>Turno</th>
+                                <th>População Fixa</th>
+                                <th>Risco</th>
+                                <th>Fator</th>
+                                <th>Brigadistas Nível I</th>
+                                <th>Brigadistas Nível II</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-brigadistas-corpo">
+                            <tr><td colspan="6" class="no-data">Nenhum resultado para exibir.</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr id="total-brigadistas">
+                                <td colspan="4" class="text-right font-bold">Total de Brigadistas:</td>
+                                <td class="font-bold">0</td>
+                                <td class="font-bold">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="action-buttons mt-8">
+                    <button class="btn-tertiary" id="btn-salvar-imagem" onclick="salvarComoImagem()" style="display:none;">
+                        <i class="fas fa-image"></i> Salvar como Imagem
+                    </button>
+                    <button class="btn-tertiary" id="btn-exportar-excel" onclick="exportarParaExcel()" style="display:none;">
+                        <i class="fas fa-file-excel"></i> Exportar para Excel
+                    </button>
+                </div>
+
+                <div id="mensagem-erro" class="notes-section mt-8" style="display:none;">
+                    <h4>Erro de Cálculo</h4>
+                    <p id="texto-erro"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4>Confirmar Exclusão</h4>
+                <span class="close-button" onclick="fecharModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza que deseja remover este turno?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-primary" onclick="confirmarRemocao()">Remover</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Dados estáticos da tabela da IT 17 para dimensionamento de brigadistas
+        const tabelaBrigadistas = [
+            { grupo: 'A', divisao: 'A-1', risco: 'Baixo', populacao_min: 0, fator: 0, nivel_ii: 0, observacao: 'Isento' },
+            { grupo: 'A', divisao: 'A-2', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'A', divisao: 'A-3', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'B', divisao: 'B-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'B', divisao: 'B-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'C', divisao: 'C-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'C', divisao: 'C-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'C', divisao: 'C-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'C', divisao: 'C-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'D', divisao: 'D-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'D', divisao: 'D-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'D', divisao: 'D-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'D', divisao: 'D-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-3', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-5', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'E', divisao: 'E-6', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-1', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-5', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-6', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-7', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-8', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-9', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'F', divisao: 'F-10', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-1', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-3', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-4', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-5', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'G', divisao: 'G-6', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-1', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-5', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'H', divisao: 'H-6', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'I', divisao: 'I-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'I', divisao: 'I-2', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'I', divisao: 'I-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-2', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-3', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-4', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-5', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'J', divisao: 'J-6', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'L', divisao: 'L-1', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-1', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-2', risco: 'Médio', populacao_min: 2, fator: 15, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-3', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-4', risco: 'Baixo', populacao_min: 1, fator: 40, nivel_ii: 0, observacao: '' },
+            { grupo: 'M', divisao: 'M-5', risco: 'Baixo', populacao_min: 1, fator: 40, nivel_ii: 0, observacao: '' },
+            { grupo: 'M', divisao: 'M-6', risco: 'Médio', populacao_min: 1, fator: 30, nivel_ii: 0, observacao: '' },
+            { grupo: 'M', divisao: 'M-7', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-8', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-9', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-10', risco: 'Alto', populacao_min: 2, fator: 10, nivel_ii: 1, observacao: '' },
+            { grupo: 'M', divisao: 'M-11', risco: 'Baixo', populacao_min: 2, fator: 20, nivel_ii: 1, observacao: '' }
+        ];
+
+        // Dados estáticos do inventário de primeiros socorros
+        const inventarioPrimeirosSocorros = [
+            { item: 'Compressas de gaze 08 dobras $(7,50cm \\times 7,50cm)$', quantidade: 50 },
+            { item: 'Compressas de gaze esterilizadas $(10cm \\times 15cm)$', quantidade: 4 },
+            { item: 'Ataduras de crepe (20 cm de largura)', quantidade: 10 },
+            { item: 'Plástico protetor de queimaduras e eviscerações $(1m \\times 1m)$ esterilizado', quantidade: 4 },
+            { item: 'Frascos de soro fisiológico de 250 ml', quantidade: 5 },
+            { item: 'Fita adesiva grande (crepe)', quantidade: 1 },
+            { item: 'Talas moldáveis grandes $(86cm \\times 10cm \\times 2cm)$', quantidade: 3 },
+            { item: 'Talas moldáveis médias $(63cm \\times 9cm \\times 2cm)$', quantidade: 3 },
+            { item: 'Talas moldáveis pequenas $(30cm \\times 8cm \\times 2cm)$', quantidade: 3 },
+            { item: 'Prancha longa de madeira ou similar $(190cm \\times 45cm)$', quantidade: 1 },
+            { item: 'Bandagens triangulares $(142cm \\times 100cm \\times 100cm)$', quantidade: 6 },
+            { item: 'Pacote de algodão ortopédico', quantidade: 2 },
+            { item: 'Torniquetes', quantidade: 2 },
+            { item: 'Luvas de procedimento', quantidade: 10 },
+            { item: 'Máscara de bolso para reanimação cardiopulmonar', quantidade: 1 },
+            { item: 'Pinça anatômica', quantidade: 1 },
+            { item: 'Tesoura de ponta romba', quantidade: 1 },
+            { item: 'Lanterna clínica', quantidade: 1 }
+        ];
+        
+        // Variáveis de controle do DOM
+        const grupoSelect = document.getElementById('grupo');
+        const divisaoSelect = document.getElementById('divisao');
+        const turnosContainer = document.getElementById('turnos-container');
+        const tabelaBrigadistasCorpo = document.getElementById('tabela-brigadistas-corpo');
+        const totalBrigadistasRow = document.getElementById('total-brigadistas');
+        const calculoResultados = document.getElementById('calculo-resultados');
+        const btnSalvarImagem = document.getElementById('btn-salvar-imagem');
+        const btnExportarExcel = document.getElementById('btn-exportar-excel');
+        const numeroBrigadistasInput = document.getElementById('numero-brigadistas');
+        const inventarioResultados = document.getElementById('inventario-resultados');
+        const tabelaInventarioCorpo = document.getElementById('tabela-inventario-corpo');
+        const mensagemErro = document.getElementById('mensagem-erro');
+        const textoErro = document.getElementById('texto-erro');
+        const confirmModal = document.getElementById('confirm-modal');
+        let turnoIdParaRemover = null;
+        let turnoIdCounter = 1;
+
+        // Eventos
+        grupoSelect.addEventListener('change', atualizarDivisoes);
+        
+        // Eventos para as abas
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tab = button.dataset.tab;
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+                
+                button.classList.add('active');
+                document.getElementById(`tab-${tab}`).style.display = 'block';
+            });
+        });
+
+        /**
+         * Exibe uma mensagem de erro na seção de resultados.
+         * @param {string} mensagem - A mensagem de erro a ser exibida.
+         */
+        function mostrarMensagemDeErro(mensagem) {
+            textoErro.textContent = mensagem;
+            mensagemErro.style.display = 'block';
+            calculoResultados.style.display = 'none';
+            inventarioResultados.style.display = 'none';
+        }
+
+        /**
+         * Limpa a mensagem de erro.
+         */
+        function limparMensagemDeErro() {
+            mensagemErro.style.display = 'none';
+            textoErro.textContent = '';
+        }
+
+        /**
+         * Atualiza o dropdown de Divisão de Ocupação com base no Grupo selecionado.
+         */
+        function atualizarDivisoes() {
+            const grupoSelecionado = grupoSelect.value;
+            divisaoSelect.innerHTML = '<option value="">Selecione a Divisão</option>';
+            divisaoSelect.disabled = !grupoSelecionado;
+
+            if (grupoSelecionado) {
+                const divisoesDoGrupo = tabelaBrigadistas.filter(item => item.grupo === grupoSelecionado);
+                divisoesDoGrupo.forEach(divisao => {
+                    const option = document.createElement('option');
+                    option.value = divisao.divisao;
+                    option.textContent = `${divisao.divisao} - ${divisao.observacao || 'Detalhes'}`;
+                    divisaoSelect.appendChild(option);
+                });
+            }
+        }
+
+        /**
+         * Adiciona um novo campo para entrada de dados de turno.
+         * @param {string} nome - O nome do turno (opcional).
+         * @param {string} populacao - A população fixa do turno (opcional).
+         */
+        function adicionarTurno(nome = '', populacao = '') {
+            turnoIdCounter++;
+            const novoTurno = document.createElement('div');
+            novoTurno.className = 'turno-item';
+            novoTurno.dataset.id = turnoIdCounter;
+            novoTurno.innerHTML = `
+                <div class="turno-item-inputs">
+                    <input type="text" placeholder="Nome do Turno (ex: Noturno)" class="turno-nome" value="${nome}">
+                    <input type="number" min="0" placeholder="População Fixa" class="turno-populacao" value="${populacao}">
+                </div>
+                <button class="remove-button" onclick="abrirModal(${turnoIdCounter})">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            `;
+            turnosContainer.appendChild(novoTurno);
+        }
+
+        /**
+         * Abre o modal de confirmação de exclusão.
+         * @param {number} id - O ID do turno a ser removido.
+         */
+        function abrirModal(id) {
+            turnoIdParaRemover = id;
+            confirmModal.style.display = 'flex';
+        }
+
+        /**
+         * Fecha o modal de confirmação de exclusão.
+         */
+        function fecharModal() {
+            turnoIdParaRemover = null;
+            confirmModal.style.display = 'none';
+        }
+
+        /**
+         * Confirma a remoção do turno e fecha o modal.
+         */
+        function confirmarRemocao() {
+            if (turnoIdParaRemover !== null) {
+                const turno = document.querySelector(`.turno-item[data-id="${turnoIdParaRemover}"]`);
+                if (turno) {
+                    turno.remove();
+                }
+            }
+            fecharModal();
+        }
+
+        /**
+         * Realiza o cálculo da brigada com base nos dados de entrada.
+         */
+        function calcularBrigada() {
+            limparMensagemDeErro();
+            tabelaBrigadistasCorpo.innerHTML = '';
+            
+            const divisaoSelecionada = divisaoSelect.value;
+            const turnos = Array.from(turnosContainer.querySelectorAll('.turno-item'));
+
+            if (!divisaoSelecionada) {
+                mostrarMensagemDeErro('Por favor, selecione o Grupo e a Divisão de Ocupação.');
+                return;
+            }
+            
+            if (turnos.length === 0) {
+                mostrarMensagemDeErro('Adicione pelo menos um turno para realizar o cálculo.');
+                return;
+            }
+
+            const dadosDivisao = tabelaBrigadistas.find(item => item.divisao === divisaoSelecionada);
+
+            let totalBrigadistasI = 0;
+            let totalBrigadistasII = 0;
+
+            let validacaoOk = true;
+            turnos.forEach(turnoEl => {
+                const populacaoFixa = parseInt(turnoEl.querySelector('.turno-populacao').value, 10);
+                if (isNaN(populacaoFixa) || populacaoFixa < 0) {
+                    validacaoOk = false;
+                }
+            });
+
+            if (!validacaoOk) {
+                mostrarMensagemDeErro('A população fixa de todos os turnos deve ser um número válido e não negativo.');
+                return;
+            }
+
+            turnos.forEach(turnoEl => {
+                const nomeTurno = turnoEl.querySelector('.turno-nome').value || 'Não Especificado';
+                const populacaoFixa = parseInt(turnoEl.querySelector('.turno-populacao').value, 10);
+                
+                let brigadistasNivelI = 0;
+                let brigadistasNivelII = 0;
+                
+                if (populacaoFixa > 0) {
+                    if (populacaoFixa <= 10) {
+                        brigadistasNivelI = dadosDivisao.populacao_min;
+                    } else {
+                        // A regra do cálculo é: brigadistas = populaçao_min + ceil((populacao - 10) / fator)
+                        brigadistasNivelI = dadosDivisao.populacao_min + Math.ceil((populacaoFixa - 10) / dadosDivisao.fator);
+                    }
+                    if (dadosDivisao.nivel_ii > 0) {
+                        brigadistasNivelII = 1;
+                    }
+                }
+                
+                totalBrigadistasI += brigadistasNivelI;
+                totalBrigadistasII += brigadistasNivelII;
+
+                const newRow = tabelaBrigadistasCorpo.insertRow();
+                newRow.innerHTML = `
+                    <td>${nomeTurno}</td>
+                    <td>${populacaoFixa}</td>
+                    <td>${dadosDivisao.risco}</td>
+                    <td>${dadosDivisao.fator}</td>
+                    <td>${brigadistasNivelI}</td>
+                    <td>${brigadistasNivelII}</td>
+                `;
+            });
+            
+            totalBrigadistasRow.cells[4].textContent = totalBrigadistasI;
+            totalBrigadistasRow.cells[5].textContent = totalBrigadistasII;
+            
+            // Exibir a seção de resultados após o cálculo
+            calculoResultados.style.display = 'block';
+            btnSalvarImagem.style.display = 'inline-block';
+            btnExportarExcel.style.display = 'inline-block';
+
+            // Preencher o input de brigadistas para o inventário
+            numeroBrigadistasInput.value = totalBrigadistasI;
+        }
+
+        /**
+         * Limpa todos os campos do formulário e os resultados.
+         */
+        function limparFormulario() {
+            grupoSelect.value = '';
+            divisaoSelect.innerHTML = '<option value="">Selecione a Divisão</option>';
+            divisaoSelect.disabled = true;
+            turnosContainer.innerHTML = `
+                <div class="turno-item" data-id="1">
+                    <div class="turno-item-inputs">
+                        <input type="text" placeholder="Nome do Turno (ex: Diurno)" class="turno-nome" value="Diurno">
+                        <input type="number" min="0" placeholder="População Fixa" class="turno-populacao" value="15">
+                    </div>
+                    <button class="remove-button" onclick="abrirModal(1)">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `;
+            calculoResultados.style.display = 'none';
+            inventarioResultados.style.display = 'none';
+            btnSalvarImagem.style.display = 'none';
+            btnExportarExcel.style.display = 'none';
+            limparMensagemDeErro();
+        }
+
+        /**
+         * Realiza o cálculo do inventário de primeiros socorros.
+         */
+        function calcularInventario() {
+            limparMensagemDeErro();
+            tabelaInventarioCorpo.innerHTML = '';
+            const numBrigadistas = parseInt(numeroBrigadistasInput.value, 10);
+            
+            if (isNaN(numBrigadistas) || numBrigadistas < 0) {
+                mostrarMensagemDeErro('O número total de brigadistas deve ser um número válido e não negativo.');
+                return;
+            }
+            
+            if (numBrigadistas === 0) {
+                tabelaInventarioCorpo.innerHTML = '<tr><td colspan="2" class="no-data">Nenhum inventário é necessário.</td></tr>';
+                inventarioResultados.style.display = 'block';
+                return;
+            }
+
+            // O cálculo é baseado na regra de 1 caixa de primeiros socorros para cada 10 brigadistas.
+            const caixasInventario = Math.ceil(numBrigadistas / 10);
+            
+            inventarioPrimeirosSocorros.forEach(item => {
+                const newRow = tabelaInventarioCorpo.insertRow();
+                newRow.innerHTML = `
+                    <td>$${item.item}</td>
+                    <td>${item.quantidade * caixasInventario}</td>
+                `;
+            });
+            inventarioResultados.style.display = 'block';
+            // Renderiza as fórmulas LaTeX após a inserção
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        /**
+         * Salva a seção de resultados como uma imagem PNG.
+         */
+        function salvarComoImagem() {
+            const element = document.querySelector('.results-section');
+            html2canvas(element, { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'relatorio-brigada.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+        
+        /**
+         * Exporta a tabela de resultados para um arquivo Excel.
+         */
+        function exportarParaExcel() {
+            const data = [];
+            const headers = Array.from(document.querySelectorAll('#tabela-brigadistas th')).map(th => th.textContent);
+            data.push(headers);
+
+            document.querySelectorAll('#tabela-brigadistas-corpo tr').forEach(row => {
+                const rowData = Array.from(row.cells).map(cell => cell.textContent);
+                data.push(rowData);
+            });
+            
+            const totalRowData = Array.from(totalBrigadistasRow.cells).map(cell => cell.textContent);
+            data.push(['', '', '', totalRowData[0], totalRowData[1], totalRowData[2]]);
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Dimensionamento Brigada");
+            XLSX.writeFile(wb, "dimensionamento_brigada.xlsx");
+        }
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            atualizarDivisoes();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Cálculo de Brigada - CBMBA</title>
+    <style>
+        /* Estilos baseados no styles.css original, adaptados para a nova funcionalidade */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #d32f2f;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        header h2 {
+            color: #666;
+            font-size: 1.2rem;
+            font-weight: normal;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .input-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .resultado-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group select,
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-group input[type="number"] {
+            -moz-appearance: textfield; /* Firefox */
+        }
+        .form-group input[type="number"]::-webkit-outer-spin-button,
+        .form-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+
+        .form-group-inline {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .form-group-inline > div {
+            flex-grow: 1;
+        }
+
+        .btn-add-turno {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .btn-add-turno:hover {
+            background-color: #45a049;
+        }
+
+        .btn-remove-turno {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-remove-turno:hover {
+            background-color: #d32f2f;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-group button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #btn-limpar {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+        #btn-limpar:hover {
+            background-color: #bdbdbd;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-button {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.3s, border-color 0.3s;
+        }
+
+        .tab-button.active {
+            color: #d32f2f;
+            border-color: #d32f2f;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading-text, .no-data {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+        }
+        
+        .tabela-resultado {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .tabela-resultado th,
+        .tabela-resultado td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .tabela-resultado th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .tabela-resultado tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .tabela-resultado tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .inventario-list {
+            margin-top: 20px;
+            padding-left: 20px;
+        }
+        
+        .inventario-list li {
+            margin-bottom: 5px;
+        }
+        
+        .notas {
+            padding: 20px 25px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #ddd;
+            margin-top: 20px;
+        }
+
+        .notas h4 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+        }
+
+        .notas p {
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Sistema de Cálculo de Brigada</h1>
+            <h2>Dimensionamento de Brigadistas de Incêndio</h2>
+        </header>
+
+        <div class="main-content">
+            <!-- Seção de entrada de dados -->
+            <div class="input-section">
+                <h3>Informações da Edificação</h3>
+                
+                <div class="form-group">
+                    <label for="grupo">Grupo de ocupação:</label>
+                    <select id="grupo" name="grupo">
+                        <option value="">Selecione o grupo</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                        <option value="G">G</option>
+                        <option value="H">H</option>
+                        <option value="I">I</option>
+                        <option value="J">J</option>
+                        <option value="L">L</option>
+                        <option value="M">M</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="divisao">Divisão de ocupação:</label>
+                    <select id="divisao" name="divisao" disabled>
+                        <option value="">Selecione a divisão</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="area">Área da edificação (m²):</label>
+                    <input type="number" id="area" name="area" placeholder="Ex: 500">
+                </div>
+                
+                <div class="form-group">
+                    <label for="altura">Altura da edificação (metros):</label>
+                    <input type="number" id="altura" name="altura" placeholder="Ex: 10">
+                </div>
+
+                <h3>Turnos e População</h3>
+                <div id="turnos-container">
+                    <!-- Turnos serão adicionados dinamicamente aqui -->
+                    <div class="form-group-inline turno-group">
+                        <div>
+                            <label>Nome do Turno:</label>
+                            <input type="text" class="nome-turno" value="Diurno">
+                        </div>
+                        <div>
+                            <label>População Fixa:</label>
+                            <input type="number" class="populacao-turno" placeholder="Ex: 50">
+                        </div>
+                        <button class="btn-remove-turno" style="visibility: hidden;">-</button>
+                    </div>
+                </div>
+                <button id="btn-add-turno" class="btn-add-turno">Adicionar Turno</button>
+                
+                <div class="btn-group">
+                    <button id="btn-calcular">Calcular</button>
+                    <button id="btn-limpar">Limpar</button>
+                </div>
+            </div>
+
+            <!-- Seção de resultados -->
+            <div class="resultado-section">
+                <div class="tab-buttons">
+                    <button class="tab-button active" data-tab="calculo">Cálculo da Brigada</button>
+                    <button class="tab-button" data-tab="inventarios">Inventário</button>
+                </div>
+
+                <div id="tab-calculo" class="tab-content active">
+                    <h3 id="descricao-ocupacao-titulo"></h3>
+                    <p id="descricao-ocupacao-texto"></p>
+                    <p id="grau-risco-texto"></p>
+                    
+                    <div id="resultados-tabela">
+                        <p class="no-data">Preencha os campos e clique em Calcular para ver os resultados.</p>
+                    </div>
+                </div>
+
+                <div id="tab-inventarios" class="tab-content">
+                    <h3 id="titulo-inventario">Inventário de Primeiros Socorros</h3>
+                    <div id="inventario-lista-container">
+                         <p class="no-data">Os itens de inventário aparecerão aqui após o cálculo.</p>
+                    </div>
+                </div>
+                
+                <div class="notas">
+                    <h4>Notas Importantes:</h4>
+                    <p><strong>a.</strong> O número de brigadistas é calculado para cada turno separadamente, com um total geral.</p>
+                    <p><strong>b.</strong> O cálculo para populações acima de 10 pessoas é baseado na fórmula da IT 11 do CBMBA.</p>
+                    <p><strong>c.</strong> A necessidade de Brigadista Nível II é verificada com base na área e altura da edificação, conforme o documento `2 - dimenisonamento.pdf`.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Arquivo script.js reescrito para a nova lógica de brigada
+    
+    // Variáveis globais
+    let dadosBrigada = null;
+    let turnosCounter = 0;
+
+    // Dados extraídos e estruturados da Tabela A.1 - Composição (1 - composicao.pdf)
+    const tabelaBrigadistas = [
+        { grupo: 'A', divisao: 'A-1', descricao: 'Habitação unifamiliar', grauRisco: 'Baixo', populacao: { ate10: 'Isento', acima10_fator: 20 } },
+        { grupo: 'A', divisao: 'A-2', descricao: 'Habitação multifamiliar', grauRisco: 'Baixo', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 20 } },
+        { grupo: 'A', divisao: 'A-3', descricao: 'Locais de hospedagem', grauRisco: 'Baixo', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 20 } },
+        { grupo: 'B', divisao: 'B-1', descricao: 'Serviço de educação infantil', grauRisco: 'Baixo', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 20 } },
+        { grupo: 'C', divisao: 'C-1', descricao: 'Locais de reunião de público', grauRisco: 'Médio', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 15 } },
+        { grupo: 'D', divisao: 'D-1', descricao: 'Serviço de saúde', grauRisco: 'Médio', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 15 } },
+        { grupo: 'G', divisao: 'G-1', descricao: 'Garagens', grauRisco: 'Alto', populacao: { ate2: 2, ate4: 4, ate6: 6, ate8: 8, ate10: 10, acima10_fator: 10 } },
+        // Adicione mais dados da tabela A.1 conforme necessário.
+    ];
+    
+    // Dados do Inventário de Primeiros Socorros do arquivo 3 - quantidade inventarios.pdf
+    const inventarioPrimeirosSocorros = [
+        "50 unidades de compressas de gaze 08 dobras (7,50cm x 7,50cm)",
+        "04 unidades de compressas de gaze esterilizadas (10cm x 15cm)",
+        "10 unidades de ataduras de crepe (20 cm de largura)",
+        "04 unidades de plástico protetor de queimaduras e eviscerações (1m x 1m) esterilizado",
+        "05 frascos de soro fisiológico de 250 ml",
+        "01 unidade de fita adesiva grande (crepe)",
+        "03 unidades de talas moldáveis grandes (86cm x 10cm x 02cm)",
+        "03 unidades de talas moldáveis médias (63cm x 09cm x 02cm)",
+        "03 unidades de talas moldáveis pequenas (30cm x 08cm x 02cm)",
+        "01 prancha longa de madeira ou material de similar resistência (190cm x 45cm)",
+        "06 unidades de bandagens triangulares (142cm x 100cm x 100cm)",
+        "01 kit de máscara para RCP",
+        "10 pares de luvas cirúrgicas",
+        "01 tesoura sem ponta",
+        "01 manta térmica aluminizada",
+        "01 caixa para kit de primeiros socorros",
+        "01 unidade de máscara cirúrgica",
+    ];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        inicializarEventos();
+    });
+
+    function inicializarEventos() {
+        // Eventos para os campos de entrada
+        document.getElementById('grupo').addEventListener('change', atualizarDivisoes);
+        document.getElementById('btn-calcular').addEventListener('click', calcularBrigada);
+        document.getElementById('btn-limpar').addEventListener('click', limparFormulario);
+        document.getElementById('btn-add-turno').addEventListener('click', adicionarTurno);
+
+        // Eventos para as guias
+        const tabButtons = document.querySelectorAll('.tab-button');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                trocarGuia(this.dataset.tab);
+            });
+        });
+        
+        // Inicializa o primeiro turno
+        adicionarTurno(true);
+    }
+
+    function adicionarTurno(isInitial = false) {
+        if (!isInitial) {
+            turnosCounter++;
+        }
+
+        const turnosContainer = document.getElementById('turnos-container');
+        const novoTurnoDiv = document.createElement('div');
+        novoTurnoDiv.classList.add('form-group-inline', 'turno-group');
+
+        novoTurnoDiv.innerHTML = `
+            <div>
+                <label>Nome do Turno:</label>
+                <input type="text" class="nome-turno" value="${isInitial ? 'Diurno' : ''}">
+            </div>
+            <div>
+                <label>População Fixa:</label>
+                <input type="number" class="populacao-turno" placeholder="Ex: 50">
+            </div>
+            <button class="btn-remove-turno" ${isInitial ? 'style="visibility: hidden;"' : ''}>-</button>
+        `;
+
+        turnosContainer.appendChild(novoTurnoDiv);
+        
+        // Adiciona evento de remoção para o novo botão
+        if (!isInitial) {
+            novoTurnoDiv.querySelector('.btn-remove-turno').addEventListener('click', function() {
+                turnosContainer.removeChild(novoTurnoDiv);
+                turnosCounter--;
+                if (turnosContainer.children.length === 0) {
+                    adicionarTurno(true);
+                }
+            });
+        }
+    }
+    
+    function atualizarDivisoes() {
+        const grupoSelecionado = document.getElementById('grupo').value;
+        const divisaoSelect = document.getElementById('divisao');
+
+        // Limpa as opções existentes
+        divisaoSelect.innerHTML = '<option value="">Selecione a divisão</option>';
+        divisaoSelect.disabled = true;
+
+        if (grupoSelecionado) {
+            const divisoesDoGrupo = tabelaBrigadistas.filter(item => item.grupo === grupoSelecionado);
+            divisoesDoGrupo.forEach(divisao => {
+                const option = document.createElement('option');
+                option.value = divisao.divisao;
+                option.textContent = `${divisao.divisao} - ${divisao.descricao}`;
+                divisaoSelect.appendChild(option);
+            });
+            divisaoSelect.disabled = false;
+        }
+    }
+
+    function calcularBrigada() {
+        const grupo = document.getElementById('grupo').value;
+        const divisao = document.getElementById('divisao').value;
+        const area = document.getElementById('area').value;
+        const altura = document.getElementById('altura').value;
+        
+        if (!grupo || !divisao) {
+            exibirMensagemErro("Por favor, selecione o Grupo e a Divisão de ocupação.");
+            return;
+        }
+        
+        const turnosInputs = document.querySelectorAll('#turnos-container .turno-group');
+        const turnos = [];
+        let populacaoTotal = 0;
+        
+        turnosInputs.forEach(turnoDiv => {
+            const nome = turnoDiv.querySelector('.nome-turno').value;
+            const populacao = parseInt(turnoDiv.querySelector('.populacao-turno').value, 10);
+            
+            if (nome && !isNaN(populacao) && populacao >= 0) {
+                turnos.push({ nome, populacao });
+                populacaoTotal += populacao;
+            }
+        });
+
+        if (turnos.length === 0) {
+            exibirMensagemErro("Por favor, adicione pelo menos um turno com sua população.");
+            return;
+        }
+
+        const dadosOcupacao = tabelaBrigadistas.find(item => item.divisao === divisao);
+        if (!dadosOcupacao) {
+             exibirMensagemErro("Dados de ocupação não encontrados. Por favor, selecione uma divisão válida.");
+            return;
+        }
+
+        let totalBrigadistasGeral = 0;
+        let resultadosTurnosHTML = '';
+
+        turnos.forEach(turno => {
+            let brigadistasTurno = 0;
+            const populacao = turno.populacao;
+            const populacaoTabela = dadosOcupacao.populacao;
+
+            // Lógica de cálculo conforme a tabela e a nota 5 do arquivo 2
+            if (populacao <= 10) {
+                if (populacao <= 2 && populacaoTabela.ate2) {
+                    brigadistasTurno = populacaoTabela.ate2;
+                } else if (populacao <= 4 && populacaoTabela.ate4) {
+                    brigadistasTurno = populacaoTabela.ate4;
+                } else if (populacao <= 6 && populacaoTabela.ate6) {
+                    brigadistasTurno = populacaoTabela.ate6;
+                } else if (populacao <= 8 && populacaoTabela.ate8) {
+                    brigadistasTurno = populacaoTabela.ate8;
+                } else if (populacao <= 10 && populacaoTabela.ate10) {
+                    brigadistasTurno = populacaoTabela.ate10;
+                }
+                if (brigadistasTurno === 'Isento') {
+                    brigadistasTurno = 0;
+                }
+            } else {
+                const fator = dadosOcupacao.populacao.acima10_fator || 1; // Fator para cálculo > 10
+                const brigadistasAte10 = dadosOcupacao.populacao.ate10 || 0;
+                brigadistasTurno = brigadistasAte10 + Math.ceil((populacao - 10) / fator);
+            }
+
+            totalBrigadistasGeral += brigadistasTurno;
+
+            resultadosTurnosHTML += `
+                <tr>
+                    <td>${turno.nome}</td>
+                    <td>${populacao}</td>
+                    <td>${dadosOcupacao.grauRisco}</td>
+                    <td>${brigadistasTurno}</td>
+                </tr>
+            `;
+        });
+
+        // Cálculo de Brigadista Nível II
+        const areaVal = parseFloat(area);
+        const alturaVal = parseFloat(altura);
+        let brigadistaNivelIIDescricao = 'Isento';
+        if ((!isNaN(areaVal) && areaVal >= 750) || (!isNaN(alturaVal) && alturaVal > 12)) {
+            brigadistaNivelIIDescricao = 'Obrigatório. Consulte Anexos I, J, K e L para dimensionamento.';
+        }
+        
+        // Exibe a tabela de resultados de brigadistas
+        document.getElementById('descricao-ocupacao-titulo').textContent = `${dadosOcupacao.grupo} - ${dadosOcupacao.divisao}`;
+        document.getElementById('descricao-ocupacao-texto').textContent = `Descrição: ${dadosOcupacao.descricao}`;
+        document.getElementById('grau-risco-texto').textContent = `Grau de Risco: ${dadosOcupacao.grauRisco}`;
+        
+        const resultadosHTML = `
+            <h4>Resultados por Turno</h4>
+            <table class="tabela-resultado">
+                <thead>
+                    <tr>
+                        <th>Turno</th>
+                        <th>População Fixa</th>
+                        <th>Grau de Risco</th>
+                        <th>Brigadistas (Nível I)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${resultadosTurnosHTML}
+                </tbody>
+            </table>
+            
+            <h4 style="margin-top: 20px;">Resumo Geral</h4>
+            <table class="tabela-resultado">
+                <tbody>
+                    <tr>
+                        <td>Total Geral de Brigadistas (Nível I)</td>
+                        <td><strong>${totalBrigadistasGeral}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Brigadista (Nível II)</td>
+                        <td><strong>${brigadistaNivelIIDescricao}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+        document.getElementById('resultados-tabela').innerHTML = resultadosHTML;
+        
+        // Exibe o inventário
+        let inventarioHTML = `
+            <p>A quantidade mínima de inventário de primeiros socorros é baseada na lista abaixo:</p>
+            <ul class="inventario-list">
+                ${inventarioPrimeirosSocorros.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+        `;
+        document.getElementById('inventario-lista-container').innerHTML = inventarioHTML;
+    }
+
+    function limparFormulario() {
+        document.getElementById('grupo').value = '';
+        document.getElementById('divisao').value = '';
+        document.getElementById('divisao').innerHTML = '<option value="">Selecione a divisão</option>';
+        document.getElementById('divisao').disabled = true;
+        
+        document.getElementById('area').value = '';
+        document.getElementById('altura').value = '';
+        
+        const turnosContainer = document.getElementById('turnos-container');
+        turnosContainer.innerHTML = '';
+        adicionarTurno(true);
+        
+        document.getElementById('resultados-tabela').innerHTML = '<p class="no-data">Preencha os campos e clique em Calcular para ver os resultados.</p>';
+        document.getElementById('descricao-ocupacao-titulo').textContent = '';
+        document.getElementById('descricao-ocupacao-texto').textContent = '';
+        document.getElementById('grau-risco-texto').textContent = '';
+        document.getElementById('inventario-lista-container').innerHTML = '<p class="no-data">Os itens de inventário aparecerão aqui após o cálculo.</p>';
+        
+        trocarGuia('calculo');
+    }
+
+    function trocarGuia(tabId) {
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        
+        tabContents.forEach(content => {
+            content.classList.remove('active');
+        });
+        tabButtons.forEach(button => {
+            button.classList.remove('active');
+        });
+        
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+    }
+
+    function exibirMensagemErro(mensagem) {
+        const modal = document.createElement('div');
+        modal.classList.add('modal-overlay');
+        modal.innerHTML = `
+            <div class="modal-content">
+                <p>${mensagem}</p>
+                <button class="modal-close-btn">Fechar</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        modal.querySelector('.modal-close-btn').addEventListener('click', () => {
+            document.body.removeChild(modal);
+        });
+        // Estilos para o modal
+        const style = document.createElement('style');
+        style.innerHTML = `
+            .modal-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            }
+            .modal-content {
+                background: white;
+                padding: 20px 30px;
+                border-radius: 8px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                text-align: center;
+                max-width: 400px;
+            }
+            .modal-content p {
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+            }
+            .modal-close-btn {
+                background-color: #d32f2f;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 1rem;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    </script>
+</body>
+</html>
